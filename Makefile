@@ -18,3 +18,4 @@ test:
 verify:           ## compare loaded values with the printed 10-K and 10-Q documents
 	$(PY) scripts/verify_against_filings.py 10-K
 	$(PY) scripts/verify_against_filings.py 10-Q
+	$(PY) scripts/verify_segments.py

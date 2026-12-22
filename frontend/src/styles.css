@@ -100,6 +100,17 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 pre .k { color: var(--accent); } pre .c { color: var(--ink-2); } pre .s { color: var(--up); }
 .plain { padding-left: 18px; max-width: 80ch; margin-top: 8px; }
 
+.split-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; }
+.split-head label { font-size: 13px; color: var(--ink-2); margin-right: 8px; }
+.split-head select { height: 40px; padding: 0 12px; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; }
+section > .card, section > .card + .card { margin-top: 16px; }
+.grid2 > .card { margin-top: 0; }
+.parts { margin-bottom: 12px; }
+.parts td { vertical-align: middle; }
+.share { display: inline-block; vertical-align: middle; width: 140px; height: 10px; background: var(--hover); border-radius: 2px; overflow: hidden; }
+.share i { display: block; height: 100%; background: var(--s1); border-radius: 0 2px 2px 0; }
+.share-n { display: inline-block; width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+
 @media (max-width: 900px) {
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .grid2, .sql { grid-template-columns: minmax(0, 1fr); }
@@ -107,5 +118,6 @@ pre .k { color: var(--accent); } pre .c { color: var(--ink-2); } pre .s { color:
 }
 @media (max-width: 520px) {
   main, footer { padding: 16px; } .bar { padding: 0 16px; } .tile { padding: 12px; } .tile-value { font-size: 22px; }
+  .share { width: 64px; }
   .findings li { grid-template-columns: 1fr; gap: 4px; } .picker { flex: 1 1 100%; }
 }

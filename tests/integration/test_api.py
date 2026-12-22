@@ -30,6 +30,12 @@ def test_sources_trace_a_derived_quarter_to_both_inputs(api):
     assert all(r["document_url"].startswith("https://www.sec.gov/") for r in rows)
 
 
+def test_segments_endpoint(api):
+    body = api.get("/api/companies/TESTCO/segments").json()
+    assert {r["segment_name"] for r in body["rows"]} == {"Alpha", "Beta"}
+    assert "Beta made an operating loss" in {i["headline"] for i in body["insights"]}
+
+
 def test_errors_are_explicit(api):
     assert api.get("/api/companies/NOPE/performance").status_code == 404
     assert api.get("/api/companies/AAPL/performance").status_code == 404      # configured but not loaded
@@ -39,7 +45,7 @@ def test_errors_are_explicit(api):
 
 def test_query_library_exposes_and_runs_the_sql_files(api):
     items = api.get("/api/queries").json()
-    assert len(items) == 11 and all(q["question"] and q["purpose"] and q["techniques"] for q in items)
+    assert len(items) == 13 and all(q["question"] and q["purpose"] and q["techniques"] for q in items)
     assert api.get(f"/api/queries/{items[0]['id']}/run").json()[0]["ticker"] == "TESTCO"
 
 

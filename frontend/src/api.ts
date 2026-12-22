@@ -13,6 +13,8 @@ export interface Insight {
   fiscal_year: number; label: string; rule_code: string; headline: string; evidence: string;
   tone: "positive" | "neutral" | "caution" | "negative";
 }
+export interface SegmentInsight extends Insight { segment_type: string; segment_name: string }
+export interface Segments { rows: Row[]; insights: SegmentInsight[] }
 export interface SqlQuery {
   id: string; file: string; title: string; question: string; purpose: string; techniques: string[]; sql: string;
 }

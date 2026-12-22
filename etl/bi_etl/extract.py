@@ -1,8 +1,9 @@
-"""EXTRACT: download company facts and filing indexes from data.sec.gov.
+"""EXTRACT: download company facts, filing indexes and XBRL instances from the SEC.
 
-Raw JSON is cached on disk untouched, so a load can be re-run or audited offline.
+Raw files is cached on disk untouched, so a load can be re-run or audited offline.
 """
 import json
+import re
 import time
 from pathlib import Path
 
@@ -25,33 +26,49 @@ class SecClient:
         self._http = httpx.Client(headers={"User-Agent": user_agent}, timeout=60, transport=transport)
 
     def _get(self, path: str, cache_name: str) -> dict:
+        return json.loads(self._fetch(BASE + path, cache_name))
+
+    def _fetch(self, url: str, cache_name: str, *, immutable: bool = False) -> bytes:
+        """`immutable` files (accepted filings never change) are downloaded only once."""
         cache = self.raw_dir / cache_name
-        if self.offline:
+        if self.offline or (immutable and cache.exists()):
             if not cache.exists():
                 raise ExtractError(f"offline mode: {cache} has not been downloaded yet")
-            return json.loads(cache.read_text())
+            return cache.read_bytes()
         problem = ""
         for attempt in range(4):
             time.sleep(max(0.0, MIN_INTERVAL - (time.monotonic() - self._last)))
             self._last = time.monotonic()
             try:
-                response = self._http.get(BASE + path)
+                response = self._http.get(url)
             except httpx.TransportError as exc:
                 problem = repr(exc)
             else:
                 if response.status_code == 200:
-                    payload = response.json()
+                    if cache_name.endswith(".json"):
+                        response.json()             # never cache a truncated or non-JSON answer
                     cache.parent.mkdir(parents=True, exist_ok=True)
-                    cache.write_text(response.text)
-                    return payload
+                    cache.write_bytes(response.content)
+                    return response.content
                 problem = f"HTTP {response.status_code}"
                 if response.status_code not in RETRY_STATUS:
                     break
             time.sleep(self.backoff * 2 ** attempt)
-        raise ExtractError(f"GET {path} failed: {problem}")
+        raise ExtractError(f"GET {url} failed: {problem}")
 
     def company_facts(self, cik: str) -> dict:
         return self._get(f"/api/xbrl/companyfacts/CIK{cik}.json", f"companyfacts_{cik}.json")
+
+    def instance(self, filing: dict) -> bytes:
+        """The XBRL instance of one filing. Its name varies, so the folder listing is read first."""
+        accession, folder = filing["accession_number"], filing["document_url"].rsplit("/", 1)[0]
+        listing = json.loads(self._fetch(f"{folder}/index.json", f"instances/{accession}_index.json", immutable=True))
+        names = [item["name"] for item in listing["directory"]["item"]]
+        found = [n for n in names if n.endswith("_htm.xml")] or [
+            n for n in names if n.endswith(".xml") and not re.search(r"_(cal|def|lab|pre)\.xml$|^FilingSummary|^R\d", n)]
+        if len(found) != 1:
+            raise ExtractError(f"{accession}: expected one XBRL instance, found {found}")
+        return self._fetch(f"{folder}/{found[0]}", f"instances/{accession}.xml", immutable=True)
 
     def filings(self, cik: str, since_year: int) -> list[dict]:
         """10-K/10-Q index. Older pages are followed only as far back as needed."""

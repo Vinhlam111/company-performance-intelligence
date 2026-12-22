@@ -7,13 +7,15 @@
 """
 import argparse
 import sys
+from datetime import date
 
 import psycopg
 
 from . import config, load
 from .extract import SecClient
 from .migrate import migrate
-from .transform import transform
+from .segments import parse_instance, transform_segments
+from .transform import fiscal_position, transform
 from .validate import validate
 
 RECONCILIATION = config.ROOT / "sql" / "quality" / "reconciliation.sql"
@@ -35,15 +37,19 @@ def run(url: str, client: SecClient, tickers: list[str] | None, start_year: int)
         try:
             for company_id, ticker, cik, fye_month in companies:
                 filings = client.filings(cik, start_year)
-                result = transform(client.company_facts(cik), load.tag_rules(conn, company_id), fye_month,
+                rules = load.tag_rules(conn, company_id)
+                result = transform(client.company_facts(cik), rules, fye_month,
                                    start_year, {f["accession_number"] for f in filings})
                 issues = result.issues + validate(result.observations, load.required_metrics(conn))
+                segments, segment_issues = _segments(conn, client, company_id, filings, rules, fye_month, start_year)
+                issues += segment_issues
                 errors = [i for i in issues if i.severity == "error"]
                 load.record_issues(conn, run_id, company_id, issues)    # kept even if the load is refused
                 if errors:
                     raise load.LoadError(f"{ticker}: {len(errors)} validation errors, first: {errors[0].details}")
                 with conn.transaction():
                     counts = load.load_company(conn, run_id, company_id, filings, result.observations)
+                    counts["segment_values_written"] = load.load_segments(conn, run_id, company_id, segments)
                     conn.execute("UPDATE companies SET is_active = TRUE WHERE company_id = %s", (company_id,))
                     bad = load.reconcile(conn, run_id, company_id, RECONCILIATION)
                     if bad:
@@ -60,6 +66,22 @@ def run(url: str, client: SecClient, tickers: list[str] | None, start_year: int)
         conn.execute("UPDATE etl_runs SET status='success', finished_at=now(), rows_inserted=%s, rows_updated=%s, "
                      "rows_unchanged=%s WHERE run_id=%s", (*totals, run_id))
     return summary
+
+
+def _segments(conn, client, company_id, filings, rules, fye_month, start_year):
+    """Annual breakdowns from every 10-K in range. Companies without a catalogue are skipped."""
+    mapping = load.segment_mapping(conn, company_id)
+    observations, issues = [], []
+    if mapping:
+        tags = {r.xbrl_tag for r in rules}
+        for filing in filings:
+            if filing["form_type"] == "10-K" and fiscal_position(
+                    date.fromisoformat(filing["report_date"]), fye_month)[0] >= start_year:
+                found, problems = transform_segments(parse_instance(client.instance(filing), tags), rules, mapping,
+                                                     fye_month, start_year, filing["accession_number"])
+                observations += found
+                issues += problems
+    return observations, issues
 
 
 def main() -> int:

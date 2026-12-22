@@ -29,3 +29,13 @@ flowchart LR
 `v_business_insights` holds twelve rules. Each fires only when its condition is true, quotes only measured values,
 and never fires on missing data. Thresholds: 0.5 points for margins, 1 point for capital intensity, 2 points for
 growth gaps, 10 points for net income against operating income, and a 10% fall in operating income. They are judgement calls, kept in one view so they are easy to change.
+
+## Segments
+
+| Object | Question |
+|---|---|
+| `v_segment_reconciliation` | Do the parts add up to revenue in each filing? |
+| `v_segment_performance` | Share, growth, contribution and margin of each part |
+| `v_segment_insights` | What drove growth, which segment earns outsized profit, which loses money or shrinks |
+| `12_segment_growth_drivers.sql` | Biggest driver and weakest part per company |
+| `13_revenue_concentration.sql` | Dependence on the largest part over time (Herfindahl-Hirschman index) |

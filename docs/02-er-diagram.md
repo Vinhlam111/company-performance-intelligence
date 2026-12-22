@@ -5,6 +5,10 @@ erDiagram
   companies ||--o{ company_industries : "classified as"
   industries ||--o{ company_industries : ""
   companies ||--o{ company_segments : "reports by"
+  company_segments ||--|{ segment_dimension_mappings : "tagged as"
+  company_segments ||--o{ segment_observations : has
+  reporting_periods ||--o{ segment_observations : covers
+  filings ||--o{ segment_observations : contains
   companies ||--o{ stock_splits : ""
   companies ||--o{ filings : files
   companies ||--o{ reporting_periods : "has fiscal"
@@ -45,5 +49,6 @@ How the names in the brief map to the design:
 | Missing is not zero | `value NOT NULL`: a missing value is an absent row |
 | One primary industry per company | Partial unique index |
 
-`company_segments` is defined but empty. The company facts API leaves out segment breakdowns, so segment data
-needs a second extractor that reads the XBRL instance of each filing (Phase 3).
+`company_segments` lists the parts of each breakdown (business, product, geographic), `segment_dimension_mappings` how each is
+tagged over time, and `segment_observations` one value per part, metric, year and filing. They are separate from
+`financial_observations` so that a segment value can never be added to a company total.

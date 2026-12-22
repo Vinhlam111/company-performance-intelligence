@@ -3,6 +3,7 @@ from pathlib import Path
 
 import psycopg
 
+from .segments import SegmentObservation
 from .transform import Issue, Observation, TagRule
 
 STAGE = """
@@ -41,6 +42,23 @@ SELECT count(*) FILTER (WHERE inserted), count(*) FILTER (WHERE NOT inserted) FR
 """
 
 
+UPSERT_SEGMENTS = """
+INSERT INTO segment_observations
+    (company_id, segment_id, period_id, filing_id, metric_id, source_id, value, unit, xbrl_tag, dimension_key, run_id)
+SELECT p.company_id, %(segment_id)s, p.period_id, f.filing_id, m.metric_id, src.source_id,
+       %(value)s, %(unit)s, %(xbrl_tag)s, %(dimension_key)s, %(run_id)s
+FROM reporting_periods p
+INNER JOIN filings f           ON f.accession_number = %(accession)s AND f.company_id = p.company_id
+INNER JOIN financial_metrics m ON m.metric_code = %(metric)s
+INNER JOIN data_sources src    ON src.source_code = 'SEC_XBRL_INSTANCE'
+WHERE p.company_id = %(company_id)s AND p.period_type = 'annual' AND p.start_date = %(start)s AND p.end_date = %(end)s
+ON CONFLICT (segment_id, period_id, metric_id, filing_id) DO UPDATE
+    SET value = EXCLUDED.value, xbrl_tag = EXCLUDED.xbrl_tag, dimension_key = EXCLUDED.dimension_key, run_id = EXCLUDED.run_id
+    WHERE (segment_observations.value, segment_observations.xbrl_tag, segment_observations.dimension_key)
+          IS DISTINCT FROM (EXCLUDED.value, EXCLUDED.xbrl_tag, EXCLUDED.dimension_key)
+"""
+
+
 class LoadError(RuntimeError):
     pass
 
@@ -61,6 +79,34 @@ def required_metrics(conn: psycopg.Connection) -> dict[str, str]:
     return dict(conn.execute("""
         SELECT metric_code, period_basis FROM financial_metrics
         JOIN financial_statements USING (statement_id) WHERE is_required""").fetchall())
+
+
+def segment_mapping(conn: psycopg.Connection, company_id: int) -> dict[str, list[tuple[int, str]]]:
+    mapping: dict[str, list[tuple[int, str]]] = {}
+    for key, segment_id, segment_type in conn.execute("""
+        SELECT d.dimension_key, d.segment_id, s.segment_type
+        FROM segment_dimension_mappings d INNER JOIN company_segments s USING (segment_id)
+        WHERE s.company_id = %s ORDER BY d.segment_id""", (company_id,)):
+        mapping.setdefault(key, []).append((segment_id, segment_type))
+    return mapping
+
+
+def load_segments(conn: psycopg.Connection, run_id: int, company_id: int,
+                  observations: list[SegmentObservation]) -> int:
+    """Returns the number of rows written (0 when nothing changed)."""
+    if not observations:
+        return 0
+    with conn.cursor() as cur:
+        cur.executemany(UPSERT_SEGMENTS, [
+            {"company_id": company_id, "run_id": run_id, "segment_id": o.segment_id, "metric": o.metric_code,
+             "start": o.period.start_date, "end": o.period.end_date, "accession": o.accession_number,
+             "value": o.value, "unit": o.unit, "xbrl_tag": o.xbrl_tag, "dimension_key": o.dimension_key}
+            for o in observations])
+        written = cur.rowcount
+    stored = conn.execute("SELECT count(*) FROM segment_observations WHERE company_id = %s", (company_id,)).fetchone()[0]
+    if stored < len(observations):
+        raise LoadError(f"prepared {len(observations)} segment values but only {stored} are stored")
+    return written
 
 
 def record_issues(conn, run_id: int, company_id: int, issues: list[Issue]) -> None:

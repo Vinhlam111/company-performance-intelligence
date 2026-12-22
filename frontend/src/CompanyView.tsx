@@ -3,11 +3,8 @@ import { useApi, useUrlState, type Basis, type Company, type Insight, type Row }
 import { Chart } from "./charts";
 import { CompanyPicker } from "./CompanyPicker";
 import { day, money, NA, pct, signed } from "./format";
-import { DataTable, Status } from "./ui";
-
-const TONE: Record<Insight["tone"], [string, string]> = {
-  positive: ["▲", "Favorable"], caution: ["!", "Watch"], negative: ["▼", "Unfavorable"], neutral: ["●", "Note"],
-};
+import { SegmentSection } from "./SegmentSection";
+import { DataTable, Findings, Status } from "./ui";
 
 function Tile({ label, value, delta, unit, basis }: {
   label: string; value: string; delta: unknown; unit: "%" | " pp"; basis: string;
@@ -106,14 +103,7 @@ export function CompanyView({ companies }: { companies: Company[] }) {
         <h2 id="findings">What changed in fiscal {insightYear}</h2>
         {insightYear !== activeYear && <p className="note">Fiscal {activeYear} is not complete, so this covers the last full year.</p>}
         {findings.length ? (
-          <ul className="findings">
-            {findings.map((f) => (
-              <li key={f.rule_code}>
-                <span className={`tone ${f.tone}`}><i aria-hidden>{TONE[f.tone][0]}</i>{TONE[f.tone][1]}</span>
-                <div><b>{f.headline}</b><p>{f.evidence}</p></div>
-              </li>
-            ))}
-          </ul>
+          <Findings items={findings} />
         ) : <p className="note">{insights.loading ? "Loading" : "No change was large enough to report, or there is no prior year to compare with."}</p>}
       </section>
 
@@ -139,6 +129,8 @@ export function CompanyView({ companies }: { companies: Company[] }) {
               { key: "opex_growth", name: "Operating expenses", color: "var(--s2)" }]} />
         </div>
       </section>
+
+      <SegmentSection ticker={company.ticker} year={insightYear} selectedYear={activeYear} />
 
       <section aria-labelledby="sources">
         <h2 id="sources">Where these numbers come from</h2>

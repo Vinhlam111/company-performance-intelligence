@@ -1,4 +1,4 @@
-import type { Row } from "./api";
+import type { Insight, Row } from "./api";
 import { NA } from "./format";
 
 export function Status({ error, hidden }: { error?: string; hidden?: boolean }) {
@@ -6,6 +6,23 @@ export function Status({ error, hidden }: { error?: string; hidden?: boolean }) 
   return error
     ? <p className="error" role="alert">Could not load this data: {error}. Check that the API is running, then reload.</p>
     : <p className="note" role="status">Loading</p>;
+}
+
+const TONE: Record<Insight["tone"], [string, string]> = {
+  positive: ["▲", "Favorable"], caution: ["!", "Watch"], negative: ["▼", "Unfavorable"], neutral: ["●", "Note"],
+};
+
+export function Findings({ items }: { items: Insight[] }) {
+  return (
+    <ul className="findings">
+      {items.map((f) => (
+        <li key={f.headline}>
+          <span className={`tone ${f.tone}`}><i aria-hidden>{TONE[f.tone][0]}</i>{TONE[f.tone][1]}</span>
+          <div><b>{f.headline}</b><p>{f.evidence}</p></div>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** Generic table. A "Filing" cell of the form "10-K|https://…" becomes a link to the SEC document. */

@@ -9,6 +9,7 @@ Reasons need the management discussion in each filing, so recommendations here a
 - Capital expenditures rose from $64.6B to $115.9B, or 34.9% of revenue. Operating cash flow grew 34.4%, yet free cash flow slipped from $71.6B to $67.0B.
 - Gross margin has eased from 69.8% in fiscal 2024 to 67.9%. The gain in operating margin came entirely from operating expenses.
 - Net income rose 31.3% against 20.8% for operating income, so part of the profit growth came from outside operations.
+- Intelligent Cloud grew 29.7% and added 11.2 of the 17.8 points of growth. Gaming fell 7.1%.
 
 **Look at next:** whether revenue growth keeps pace with the depreciation this investment will bring. Judge performance on operating income, not net income, for fiscal 2026.
 
@@ -17,8 +18,9 @@ Reasons need the management discussion in each filing, so recommendations here a
 - Revenue rose 15.1% in fiscal 2026 to $478.8B, after 6.4%, 2.0% and −2.8% in the three years before.
 - Gross margin reached 48.8%, up from 38.2% in fiscal 2020.
 - Operating expenses grew faster than revenue in each of the last five years, rising from 12.0% to 15.8% of revenue. Gross margin gains have more than covered this.
+- iPhone revenue rose 21.2% and added 10.7 of the 15.1 points of growth. Services added 3.4. Greater China rebounded 28.0%.
 
-**Look at next:** the split between products and services, to see how much of the margin gain is mix. If gross margin stops rising, expense growth would start to reduce operating margin.
+**Look at next:** gross margin on products against services, to see how much of the margin gain is mix. If gross margin stops rising, expense growth would start to reduce operating margin.
 
 ## Walmart: steady growth, thin margin, heavier investment
 
@@ -26,6 +28,7 @@ Reasons need the management discussion in each filing, so recommendations here a
 - Capital expenditures rose from $10.3B in fiscal 2021 to $26.6B, or 3.7% of revenue. Free cash flow was $14.9B against $25.8B.
 - Over seven years it produced $2.06 of operating cash for each dollar of net income.
 - Net income is volatile next to operating income: +25.3% against +8.7% in fiscal 2025.
+- International grew fastest, at 7.0% against 4.4% for Walmart U.S., but its 3.9% margin was lower than the 5.2% in the U.S.
 
 **Look at next:** on this revenue, 0.1 points of operating margin is worth about $0.7B a year, so small cost changes matter more here than at the other two. Track operating income rather than net income.
 
@@ -34,6 +37,7 @@ Reasons need the management discussion in each filing, so recommendations here a
 - Operating margin rose from 2.4% in 2022 to 11.2% in 2025, and gross margin from 43.8% to 50.3%.
 - Capital expenditures reached $131.8B in 2025, or 18.4% of revenue. Free cash flow fell from $32.9B to $7.7B.
 - In the latest 12 months, capital expenditures of $215.2B exceeded operating cash flow of $168.3B, so free cash flow was negative.
+- AWS brought in 18.0% of 2025 revenue but 57.0% of operating income, at a 35.4% margin. North America earned 7.0%.
 
 **Look at next:** how the gap is funded, using the balance sheet and debt notes.
 
@@ -42,6 +46,7 @@ Reasons need the management discussion in each filing, so recommendations here a
 - Revenue rose 15.1% in 2025 to $402.8B at a 32.0% operating margin.
 - In the quarter to June 2026, net income was $112.2B against operating income of $40.8B. Most of that profit did not come from operations.
 - Capital expenditures rose from 15.0% to 22.7% of revenue in 2025. In the latest 12 months free cash flow margin was 4.2%.
+- Google Cloud grew 35.8% to $58.7B and earned $13.9B, against a loss of $5.6B in 2020. Search still brought in 55.7% of revenue.
 
 **Look at next:** the "other income" note. Use operating income for trends and valuation until those gains are separated out.
 
@@ -50,6 +55,7 @@ Reasons need the management discussion in each filing, so recommendations here a
 - Revenue rose 22.2% in 2025 to $201.0B, but operating expenses rose 25.5% and capital expenditures reached 34.7% of revenue.
 - Net income fell 3.1% while operating income rose 20.0%.
 - Operating margin slipped from 42.2% in 2024 to 41.4% in 2025, and to 32.9% in the latest 12 months.
+- Reality Labs lost $19.2B in 2025 on revenue of $2.2B. Family of Apps earned $102.5B.
 
 **Look at next:** what drove operating expenses from 40.6% of revenue in 2025 to 48.2% in the latest 12 months, and how much is recurring.
 
@@ -59,6 +65,7 @@ Reasons need the management discussion in each filing, so recommendations here a
 - Only 2.8% of revenue went to capital expenditures, so free cash flow reached $96.7B.
 - Over seven years it collected $0.90 of operating cash per dollar of net income, the lowest of the eight.
 - In fiscal 2023, revenue grew 0.2% and operating income fell 57.9%.
+- Data Center reached 89.7% of revenue, up from 27.3% in fiscal 2020. Revenue from China fell 21.4%.
 
 **Look at next:** receivables and inventory, to explain why cash trails profit. Plan with a downside case like fiscal 2023.
 
@@ -67,6 +74,7 @@ Reasons need the management discussion in each filing, so recommendations here a
 - Operating income fell 34.9%, 20.4% and 38.5% in 2023, 2024 and 2025. Operating margin went from 16.8% to 4.6%.
 - Revenue fell 2.9% in 2025 while operating expenses rose 22.8%. Gross margin has held near 18% since 2023, so the recent decline came from operating expenses.
 - Revenue recovered to 8.3% growth in the latest 12 months, but operating margin was 3.4%.
+- Automotive revenue fell 9.8% in 2025. Energy grew 26.6% to $12.8B at a 29.8% gross margin, above the 16.2% of the automotive segment.
 
 **Look at next:** which operating expenses grew, and what they are expected to return.
 

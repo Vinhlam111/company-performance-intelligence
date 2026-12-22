@@ -56,3 +56,20 @@ PYTHONPATH=etl .venv/bin/python -m bi_etl run --tickers TICKER
 
 Add a row to `metric_tag_mappings` only if the load reports a missing metric. Then run `make verify`; a new
 company may word its statement rows differently, which means adding a label to the audit script.
+
+## Segments, products and regions
+
+The company facts API leaves these out, so `segments.py` reads the XBRL file inside each 10-K. There, each number points to a
+context that carries dimensions such as `StatementBusinessSegmentsAxis = AmazonWebServicesSegmentMember`.
+
+| Problem in the filings | Handling |
+|---|---|
+| Subtotals are tagged like parts (NVIDIA "Data Center" = "Compute" + "Networking") | Only parts listed in `company_segments` are loaded |
+| Tags are renamed (`SamsClubMember`, then `SamsClubUSMember`) | `segment_dimension_mappings` allows several tags per part |
+| Some filers add an "operating segments" qualifier, others do not | The qualifier is dropped; any other extra dimension excludes the fact |
+| One amount appears both exact and rounded | The more precise one is kept; a true conflict stops the load |
+| Companies regroup segments (Microsoft in fiscal 2025, NVIDIA's regions) | Growth uses two years from one filing, and is blank if a newer filing changed the grouping |
+| Parts may not reach total revenue | At least 99% is required, else the breakdown is hidden and flagged. The remainder is reported |
+| A tag could be mapped to the wrong name | `scripts/verify_segments.py` looks for each value beside its printed name |
+
+**Adding a company:** add its parts and tags in a new migration. Without them it loads normally and shows no segment section.

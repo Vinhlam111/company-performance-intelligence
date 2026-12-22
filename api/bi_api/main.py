@@ -92,6 +92,19 @@ def insights(ticker: str):
                           ORDER BY fiscal_year DESC, rule_code""", {"c": company["company_id"]}))
 
 
+@app.get("/api/companies/{ticker}/segments")
+def segments(ticker: str):
+    """Revenue (and profit, where reported) by business segment, product and region, with findings."""
+    company = company_or_404(ticker)
+    return reply({
+        "rows": fetch("""SELECT * FROM v_segment_performance WHERE company_id = %(c)s
+                         ORDER BY segment_type, fiscal_year, revenue_rank""", {"c": company["company_id"]}),
+        "insights": fetch("""SELECT fiscal_year, segment_type, segment_name, rule_code, tone, headline, evidence
+                             FROM v_segment_insights WHERE company_id = %(c)s
+                             ORDER BY fiscal_year DESC, segment_type, rule_code, segment_name""", {"c": company["company_id"]}),
+    })
+
+
 @app.get("/api/companies/{ticker}/sources")
 def sources(ticker: str, fiscal_year: int, fiscal_quarter: Annotated[int | None, Query(ge=1, le=4)] = None):
     """The filed facts behind one period: tag, form, filing date and link for each number.

@@ -18,8 +18,8 @@ from bi_etl.migrate import migrate  # noqa: E402
 @pytest.fixture(scope="session")
 def loader(tmp_path_factory):
     """Load the synthetic company (optionally with altered facts) into the test database."""
-    def _load(facts=None):
-        client = SecClient("tests", tmp_path_factory.mktemp("raw"), transport=synthetic.transport(facts), backoff=0)
+    def _load(facts=None, segments=None):
+        client = SecClient("tests", tmp_path_factory.mktemp("raw"), transport=synthetic.transport(facts, segments), backoff=0)
         return run(TEST_URL, client, ["TESTCO"], 2021)
     return _load
 
@@ -37,6 +37,10 @@ def database(loader):
                      (synthetic.CIK,))
         # 2-for-1 split after the FY2022 10-K (Feb 2023) and before the Q1 2023 10-Q
         conn.execute("INSERT INTO stock_splits SELECT company_id, '2023-03-01', 2 FROM companies WHERE ticker='TESTCO'")
+        for name in ("Alpha", "Beta"):
+            conn.execute("""WITH s AS (INSERT INTO company_segments (company_id, segment_name, segment_type)
+                              SELECT company_id, %(n)s, 'business' FROM companies WHERE ticker = 'TESTCO' RETURNING segment_id)
+                            INSERT INTO segment_dimension_mappings SELECT segment_id, 'segment=' || %(n)s || 'Member' FROM s""", {"n": name})
     loader()
     return TEST_URL
 

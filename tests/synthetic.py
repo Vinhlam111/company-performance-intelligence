@@ -73,8 +73,38 @@ def submissions() -> dict:
         "primaryDocument": ["test.htm"] * len(rows)}}}
 
 
-def transport(facts: dict | None = None) -> httpx.MockTransport:
+# filing year -> fiscal year -> (Alpha revenue, Beta revenue, Alpha profit, Beta profit), in millions.
+# The FY2023 filing moves 50 of 2022 revenue from Alpha to Beta: a reorganization.
+SEGMENTS = {
+    2021: {2021: (300, 100, 90, -10)},
+    2022: {2022: (330, 110, 100, -12), 2021: (300, 100, 90, -10)},
+    2023: {2023: (320, 200, 95, -19), 2022: (280, 160, 90, -2)},
+}
+
+
+def instance(filing_year: int, segments: dict | None = None) -> str:
+    contexts, facts = [], []
+    for year, (alpha, beta, alpha_profit, beta_profit) in (segments or SEGMENTS)[filing_year].items():
+        for name, revenue, profit in (("Alpha", alpha, alpha_profit), ("Beta", beta, beta_profit), ("Subtotal", 7, 7)):
+            cid = f"{name}{year}"
+            contexts.append(f"""<context id="{cid}"><entity><identifier scheme="x">1</identifier><segment>
+                <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">t:{name}Member</xbrldi:explicitMember>
+                </segment></entity><period><startDate>{year}-01-01</startDate><endDate>{year}-12-31</endDate></period></context>""")
+            facts.append(f'<g:Revenues contextRef="{cid}" unitRef="usd" decimals="-6">{revenue * M}</g:Revenues>'
+                         f'<g:OperatingIncomeLoss contextRef="{cid}" unitRef="usd" decimals="-6">{profit * M}</g:OperatingIncomeLoss>')
+    return ('<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:g="http://fasb.org/us-gaap/2023" '
+            'xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:iso4217="http://www.xbrl.org/2003/iso4217">'
+            + "".join(contexts) + '<unit id="usd"><measure>iso4217:USD</measure></unit>' + "".join(facts) + "</xbrl>")
+
+
+def transport(facts: dict | None = None, segments: dict | None = None) -> httpx.MockTransport:
     def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path.endswith("/index.json"):
+            return httpx.Response(200, json={"directory": {"item": [{"name": "test_htm.xml"}, {"name": "test_lab.xml"}]}})
+        if path.endswith("_htm.xml"):
+            return httpx.Response(200, text=instance(2000 + int(path.split("/")[-2][12:14]), segments))
         body = (facts or company_facts()) if "companyfacts" in request.url.path else submissions()
         return httpx.Response(200, content=json.dumps(body))
     return httpx.MockTransport(handler)

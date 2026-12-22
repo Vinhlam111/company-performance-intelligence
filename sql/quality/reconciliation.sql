@@ -65,5 +65,13 @@ WITH annual AS (
     WHERE o.company_id = %(company_id)s AND m.unit = 'USD'
     GROUP BY m.metric_code, p.period_type, p.end_date
     HAVING count(DISTINCT o.value) > 1
+
+    UNION ALL
+    -- Rule 7: every year with a breakdown has at least one filing whose parts add up to revenue
+    SELECT 'warning', 'breakdown_incomplete',
+           format('FY%%s %%s: parts sum to %%s, revenue is %%s', fiscal_year, segment_type, round(max(parts_revenue)), round(max(total_revenue)))
+    FROM v_segment_reconciliation WHERE company_id = %(company_id)s
+    GROUP BY fiscal_year, segment_type
+    HAVING NOT bool_or(reconciles)
 )
 SELECT %(run_id)s, %(company_id)s, severity, rule_code, details FROM findings;
