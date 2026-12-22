@@ -15,7 +15,8 @@ More than 8,000 filed values from 227 quarterly and annual reports.
 - **Careful data engineering.** Filings contain no fourth quarter, stack cash flow year-to-date and label prior-year columns
   with the wrong year. [How each problem is handled](docs/03-data-sources-and-collection.md).
 - **Traceable numbers.** Each value keeps its XBRL tag, form, filing date and a link to the document.
-- **Checked results.** A separate script looks up each value in the printed filings, by row label. All match:
+- **Checked results.** A separate script looks up the current-period values of every filing in the printed
+  document, by row label. Prior-period columns that filings repeat are not looked up again. All match:
   [697 of 697 values from 52 annual reports](docs/verification.md) and
   [3,105 of 3,105 values from 175 quarterly reports](docs/verification-quarterly.md).
 
