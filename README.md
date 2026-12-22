@@ -5,8 +5,8 @@ companies filed with the SEC. **PostgreSQL does the analysis**; Python loads the
 
 ![Company overview](docs/screenshots/01-company-overview.png)
 
-**Status: MVP.** Apple, Microsoft and Walmart are loaded, fiscal 2020 to the latest quarter. They were chosen for their
-different fiscal calendars and margin structures. Amazon, Tesla, Alphabet, Meta and NVIDIA are configured but not yet verified.
+**Coverage:** Apple, Microsoft, Amazon, Tesla, Walmart, Alphabet, Meta and NVIDIA, fiscal 2020 to the latest quarter.
+More than 8,000 filed values from 227 quarterly and annual reports.
 
 ## What it demonstrates
 
@@ -15,8 +15,9 @@ different fiscal calendars and margin structures. Amazon, Tesla, Alphabet, Meta 
 - **Careful data engineering.** Filings contain no fourth quarter, stack cash flow year-to-date and label prior-year columns
   with the wrong year. [How each problem is handled](docs/03-data-sources-and-collection.md).
 - **Traceable numbers.** Each value keeps its XBRL tag, form, filing date and a link to the document.
-- **Checked results.** A separate script looks up each annual value in the printed 10-K:
-  [272 of 272 match, across 21 filings](docs/verification.md).
+- **Checked results.** A separate script looks up each value in the printed filings, by row label. All match:
+  [697 of 697 values from 52 annual reports](docs/verification.md) and
+  [3,105 of 3,105 values from 175 quarterly reports](docs/verification-quarterly.md).
 
 | Compare companies | SQL library |
 |---|---|
@@ -57,7 +58,7 @@ make web
 | [Architecture](docs/01-architecture.md) | [ER diagram](docs/02-er-diagram.md) |
 | [Data sources and ETL](docs/03-data-sources-and-collection.md) | [Data dictionary](docs/04-data-dictionary.md) |
 | [SQL analytics](docs/05-sql-analytics-plan.md) | [Wireframe](docs/06-wireframe.md) |
-| [Findings and recommendations](docs/07-findings.md) | [Verification report](docs/verification.md) |
+| [Findings and recommendations](docs/07-findings.md) | Verification: [10-K](docs/verification.md), [10-Q](docs/verification-quarterly.md) |
 
 ## Tests
 
@@ -68,13 +69,15 @@ margin formulas, insight rules, all SQL scripts and the API.
 ## Roadmap
 
 1. **MVP (done):** three companies, full pipeline, dashboard, audit.
-2. **All eight companies:** load, audit and review tag mappings for the other five.
+2. **All eight companies (done):** loaded and audited; quarterly reports added to the audit.
 3. **Depth:** segment data from filing-level XBRL, hosted demo.
 
 ## Limits
 
 - Fourth-quarter and most quarterly cash-flow figures are derived by subtraction. EPS for the fourth quarter is left blank.
 - "Operating expenses" follows each company's own presentation, so the ratio is best read as a trend.
-- The filing audit covers annual values. Quarterly values are checked by reconciliation, not against printed 10-Qs.
+- NVIDIA's capital expenditures are missing before fiscal 2022, and for some later quarters. It used its own XBRL tag then, which the SEC API leaves out. The dashboard shows "n/a".
+- Meta switched between gross and net capital expenditures. The versions differ by less than 1%.
+- When a filing restates only part of an old balance sheet, the original complete one is used.
 
 Source: SEC EDGAR. For analysis and education, not investment advice.

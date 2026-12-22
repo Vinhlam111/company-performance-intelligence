@@ -83,6 +83,19 @@ def test_restated_value_wins_and_original_is_kept(db):
                          WHERE metric_code='revenue' AND period_type='annual' AND fiscal_year=2022""").fetchone()[0] == 2
 
 
+def test_balance_sheet_is_never_mixed_from_two_filings(db):
+    # A later filing restates equity for 2022-12-31 without repeating total assets.
+    db.execute("""
+        INSERT INTO financial_observations (company_id, period_id, filing_id, metric_id, source_id, value, unit, xbrl_tag, run_id)
+        SELECT o.company_id, o.period_id, later.filing_id, o.metric_id, o.source_id, 450000000, o.unit, o.xbrl_tag, o.run_id
+        FROM financial_observations o
+        JOIN reporting_periods p USING (period_id) JOIN financial_metrics m USING (metric_id)
+        JOIN filings later ON later.company_id = o.company_id AND later.report_date = '2023-12-31'
+        WHERE m.metric_code = 'total_equity' AND p.end_date = '2022-12-31'""")
+    assert col(db, "v_annual_financials", "total_assets, total_equity, total_liabilities", "fiscal_year=2022") == [
+        (1_000_000_000, 400_000_000, 600_000_000)]
+
+
 def test_insights_fire_only_when_the_numbers_support_them(db):
     fired = {y: {r[0] for r in col(db, "v_business_insights", "rule_code", f"fiscal_year={y}")} for y in (2021, 2022, 2023)}
     assert fired[2021] == set()                 # no prior year, so nothing can be claimed

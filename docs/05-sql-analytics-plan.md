@@ -26,6 +26,6 @@ flowchart LR
 
 ## Insight rules
 
-`v_business_insights` holds eleven rules. Each fires only when its condition is true, quotes only measured values,
+`v_business_insights` holds twelve rules. Each fires only when its condition is true, quotes only measured values,
 and never fires on missing data. Thresholds: 0.5 points for margins, 1 point for capital intensity, 2 points for
-growth gaps, 10 points for net income against operating income. They are judgement calls, kept in one view so they are easy to change.
+growth gaps, 10 points for net income against operating income, and a 10% fall in operating income. They are judgement calls, kept in one view so they are easy to change.

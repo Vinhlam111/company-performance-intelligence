@@ -15,5 +15,6 @@ web:              ## http://localhost:5173
 	cd frontend && npm run dev
 test:
 	$(PY) -m pytest -q
-verify:           ## compare loaded values with the printed 10-K documents
-	$(PY) scripts/verify_against_filings.py
+verify:           ## compare loaded values with the printed 10-K and 10-Q documents
+	$(PY) scripts/verify_against_filings.py 10-K
+	$(PY) scripts/verify_against_filings.py 10-Q

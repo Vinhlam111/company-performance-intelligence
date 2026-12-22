@@ -33,6 +33,8 @@ zero inserts and zero updates.
 | 52/53-week years end on shifting dates | Dates are stepped back a week before the month is read |
 | The same concept has different tags across companies | Prioritized tags in `metric_tag_mappings` |
 | Later filings restate earlier numbers | All versions kept; views use the latest filed |
+| A later filing restates only one line of an old balance sheet (Tesla, 2024 quarters) | A filing with the full balance sheet is preferred, so assets, liabilities and equity always come from one document |
+| A company uses its own tag instead of a standard one (NVIDIA capital expenditures before fiscal 2022) | The API leaves these out, so the value stays missing |
 | Stock splits break EPS history | EPS from filings before a split is divided by the ratio in `stock_splits` |
 | A metric is not tagged at all | Left missing, or calculated from an accounting identity and flagged `*_is_calculated` |
 
@@ -40,15 +42,17 @@ Fourth-quarter EPS is left blank. EPS uses a different share count each period, 
 
 ## Comparing companies
 
-Fiscal 2026 ended in January 2026 at Walmart, June at Microsoft and September at Apple. Comparisons therefore use
+Fiscal 2026 ended in January 2026 at Walmart and NVIDIA, June at Microsoft and September at Apple. Comparisons therefore use
 trailing-12-month figures, lined up by the calendar quarter that holds each fiscal quarter's midpoint.
 Windows can still differ by up to about a month and a half; the dashboard shows the exact end dates.
 
 ## Adding a company
 
+Insert one row in `companies` and one in `company_industries`, then run the load for its ticker:
+
 ```bash
-PYTHONPATH=etl .venv/bin/python -m bi_etl run --tickers NVDA
+PYTHONPATH=etl .venv/bin/python -m bi_etl run --tickers TICKER
 ```
 
-The remaining five companies are already configured. For any other, insert one row in `companies` and one in
-`company_industries`. Add a row to `metric_tag_mappings` only if the load reports a missing metric.
+Add a row to `metric_tag_mappings` only if the load reports a missing metric. Then run `make verify`; a new
+company may word its statement rows differently, which means adding a label to the audit script.

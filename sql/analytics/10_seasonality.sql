@@ -3,6 +3,7 @@
 -- techniques: Window SUM as a denominator, GROUP BY, HAVING, conditional aggregation
 -- purpose: Helps plan inventory, staffing and cash. Only complete years are used, since
 --          a part-year would inflate every quarter's share.
+--          For fast growers, later quarters are larger through growth as well as season.
 WITH shares AS (
     SELECT ticker, fiscal_year, fiscal_quarter,
            revenue / SUM(revenue) OVER (PARTITION BY ticker, fiscal_year) * 100 AS share_pct,

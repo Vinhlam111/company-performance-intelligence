@@ -5,9 +5,10 @@ import { day, money, pct } from "./format";
 import { Status } from "./ui";
 
 // Colour belongs to the company, so adding or removing one never repaints the others.
+// The palette is checked for colour-vision safety between neighbours, in this order.
 const COLOR: Record<string, string> = {
-  AAPL: "var(--s1)", MSFT: "var(--s2)", WMT: "var(--s3)", AMZN: "var(--s4)",
-  META: "var(--s5)", NVDA: "var(--s6)", GOOGL: "var(--s7)", TSLA: "var(--s8)",
+  AAPL: "var(--s1)", AMZN: "var(--s2)", GOOGL: "var(--s3)", META: "var(--s4)",
+  MSFT: "var(--s5)", NVDA: "var(--s6)", TSLA: "var(--s7)", WMT: "var(--s8)",
 };
 const METRICS: [string, string, (v: unknown) => string, string?][] = [
   ["ttm_revenue_growth", "Revenue growth", pct, "growth_rank"],

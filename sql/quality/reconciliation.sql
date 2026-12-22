@@ -10,15 +10,16 @@ WITH annual AS (
 ), facts AS (
     SELECT * FROM v_current_facts WHERE company_id = %(company_id)s
 ), findings AS (
-    -- Rule 1: assets = liabilities + equity + redeemable NCI, where liabilities are REPORTED
+    -- Rule 1: assets = liabilities + equity + temporary equity, where liabilities are REPORTED
     SELECT 'error' AS severity, 'balance_sheet_identity' AS rule_code,
            format('%%s: assets %%s <> liabilities %%s + equity %%s', a.end_date, a.value, l.value, e.value) AS details
     FROM facts a
     INNER JOIN facts l ON l.period_id = a.period_id AND l.metric_code = 'total_liabilities'
     INNER JOIN facts e ON e.period_id = a.period_id AND e.metric_code = 'total_equity'
     LEFT  JOIN facts n ON n.period_id = a.period_id AND n.metric_code = 'redeemable_nci'
+    LEFT  JOIN facts t ON t.period_id = a.period_id AND t.metric_code = 'other_temporary_equity'
     WHERE a.metric_code = 'total_assets'
-      AND abs(a.value - l.value - e.value - COALESCE(n.value, 0)) > 0.001 * a.value
+      AND abs(a.value - l.value - e.value - COALESCE(n.value, 0) - COALESCE(t.value, 0)) > 0.001 * a.value
 
     UNION ALL
     -- Rule 2: reported gross profit = revenue - cost of revenue

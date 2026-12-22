@@ -4,7 +4,7 @@ const base = process.argv[2] ?? "http://localhost:4173";
 const shots = [
   ["01-company-overview", "/?company=AAPL", 1360, {}],
   ["02-quarterly-view", "/?company=WMT&basis=quarterly", 1360, {}],
-  ["03-company-comparison", "/?tab=compare", 1360, {}],
+  ["03-company-comparison", "/?tab=compare&tickers=AMZN-GOOGL-META-MSFT-NVDA", 1360, {}],
   ["04-sql-library", "/?tab=sql&query=05_margin_bridge", 1360, {}],
   ["05-data-quality", "/?tab=data", 1360, {}],
   ["06-dark-mode", "/?company=MSFT", 1360, { colorScheme: "dark" }],

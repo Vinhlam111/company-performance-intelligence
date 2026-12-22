@@ -14,9 +14,10 @@ Amounts are whole US dollars. Percentages are stored as `12.34`, meaning 12.34%.
 | `net_income` | Income | USD | Attributable to the parent company | `NetIncomeLoss` |
 | `eps_basic`, `eps_diluted` | Income | USD/shares | Split-adjusted in views | `EarningsPerShareBasic`, `EarningsPerShareDiluted` |
 | `total_assets` | Balance sheet | USD | At period end | `Assets` |
-| `total_liabilities` | Balance sheet | USD | As tagged, else assets − equity − redeemable NCI | `Liabilities` |
+| `total_liabilities` | Balance sheet | USD | As tagged, else assets − equity − temporary equity | `Liabilities` |
 | `total_equity` | Balance sheet | USD | Includes non-controlling interests | `StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest`, `StockholdersEquity` |
 | `redeemable_nci` | Balance sheet | USD | Shown between liabilities and equity | `RedeemableNoncontrollingInterestEquityCarryingAmount` |
+| `other_temporary_equity` | Balance sheet | USD | Other items between liabilities and equity, such as convertible notes | `TemporaryEquityCarryingAmountAttributableToParent` |
 | `cash_and_equivalents` | Balance sheet | USD | Excludes marketable securities | `CashAndCashEquivalentsAtCarryingValue` |
 | `operating_cash_flow` | Cash flow | USD | Net cash from operations | `NetCashProvidedByUsedInOperatingActivities` |
 | `capital_expenditures` | Cash flow | USD | Positive number = cash spent | `PaymentsToAcquirePropertyPlantAndEquipment`, `PaymentsToAcquireProductiveAssets` |
@@ -45,4 +46,4 @@ Amounts are whole US dollars. Percentages are stored as `12.34`, meaning 12.34%.
 | `annual` | A full fiscal year of 52 or 53 weeks |
 | `instant` | A balance-sheet date |
 
-Views are described at the top of `db/migrations/003_views.sql`. Table columns are commented in `001_schema.sql`.
+Views are described at the top of `db/migrations/003_views.sql`; `004_all_companies.sql` holds the current version of four of them. Table columns are commented in `001_schema.sql`.

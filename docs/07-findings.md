@@ -1,6 +1,6 @@
 # Business findings and recommendations
 
-Figures come from the SQL views, loaded from filings up to November 30, 2026. The numbers show *what* happened.
+Figures come from the SQL views, loaded from filings up to December 9, 2026. Annual figures use each company's last full fiscal year; "latest 12 months" means to about September 2026. The numbers show *what* happened.
 Reasons need the management discussion in each filing, so recommendations here are about what to examine next.
 
 ## Microsoft: growth is efficient, but capital spending is absorbing the cash
@@ -29,10 +29,62 @@ Reasons need the management discussion in each filing, so recommendations here a
 
 **Look at next:** on this revenue, 0.1 points of operating margin is worth about $0.7B a year, so small cost changes matter more here than at the other two. Track operating income rather than net income.
 
-## Across the three
+## Amazon: margins have recovered, but investment now exceeds operating cash
 
-Over the 12 months to about September 2026, Microsoft leads on growth (17.9%) and operating margin (47.1%), and
-Apple on free cash flow margin (28.4%, against 17.3% and 1.7%). Walmart's low percentages reflect retail economics:
-compare its trend with its own history before comparing its level with a software company.
+- Operating margin rose from 2.4% in 2022 to 11.2% in 2025, and gross margin from 43.8% to 50.3%.
+- Capital expenditures reached $131.8B in 2025, or 18.4% of revenue. Free cash flow fell from $32.9B to $7.7B.
+- In the latest 12 months, capital expenditures of $215.2B exceeded operating cash flow of $168.3B, so free cash flow was negative.
+
+**Look at next:** how the gap is funded, using the balance sheet and debt notes.
+
+## Alphabet: strong operations, with net income inflated by other items
+
+- Revenue rose 15.1% in 2025 to $402.8B at a 32.0% operating margin.
+- In the quarter to June 2026, net income was $112.2B against operating income of $40.8B. Most of that profit did not come from operations.
+- Capital expenditures rose from 15.0% to 22.7% of revenue in 2025. In the latest 12 months free cash flow margin was 4.2%.
+
+**Look at next:** the "other income" note. Use operating income for trends and valuation until those gains are separated out.
+
+## Meta: fast growth, with costs now growing faster
+
+- Revenue rose 22.2% in 2025 to $201.0B, but operating expenses rose 25.5% and capital expenditures reached 34.7% of revenue.
+- Net income fell 3.1% while operating income rose 20.0%.
+- Operating margin slipped from 42.2% in 2024 to 41.4% in 2025, and to 32.9% in the latest 12 months.
+
+**Look at next:** what drove operating expenses from 40.6% of revenue in 2025 to 48.2% in the latest 12 months, and how much is recurring.
+
+## NVIDIA: exceptional growth and margin, in a business that has swung before
+
+- Revenue rose 65.5% in fiscal 2026 to $215.9B, after 114.2% and 125.9% in the two years before. Operating margin was 60.4%.
+- Only 2.8% of revenue went to capital expenditures, so free cash flow reached $96.7B.
+- Over seven years it collected $0.90 of operating cash per dollar of net income, the lowest of the eight.
+- In fiscal 2023, revenue grew 0.2% and operating income fell 57.9%.
+
+**Look at next:** receivables and inventory, to explain why cash trails profit. Plan with a downside case like fiscal 2023.
+
+## Tesla: profit has fallen three years in a row
+
+- Operating income fell 34.9%, 20.4% and 38.5% in 2023, 2024 and 2025. Operating margin went from 16.8% to 4.6%.
+- Revenue fell 2.9% in 2025 while operating expenses rose 22.8%. Gross margin has held near 18% since 2023, so the recent decline came from operating expenses.
+- Revenue recovered to 8.3% growth in the latest 12 months, but operating margin was 3.4%.
+
+**Look at next:** which operating expenses grew, and what they are expected to return.
+
+## Across the eight
+
+| Latest 12 months | Revenue growth | Operating margin | Free cash flow margin |
+|---|---|---|---|
+| NVIDIA | 93.3% | 66.1% | 41.1% |
+| Meta | 27.5% | 32.9% | 11.9% |
+| Alphabet | 22.2% | 33.3% | 4.2% |
+| Microsoft | 17.9% | 47.1% | 17.3% |
+| Amazon | 15.4% | 13.1% | −5.9% |
+| Apple | 15.1% | 33.0% | 28.4% |
+| Tesla | 8.3% | 3.4% | 3.2% |
+| Walmart | 6.0% | 4.5% | 1.7% |
+
+- **Investment is the common theme.** Capital expenditures took a larger share of revenue at Microsoft, Amazon, Alphabet and Meta in their last full year. Growth looks healthy at all four; free cash flow is where the pressure shows.
+- **Net income is a weak guide right now.** At five of the eight, it moved at least 10 points differently from operating income in the last full year.
+- **Compare like with like.** Walmart and Tesla have structurally lower margins than software or chip design. Their own history is the better yardstick.
 
 *Educational analysis, not investment advice.*
