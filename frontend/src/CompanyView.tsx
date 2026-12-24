@@ -130,7 +130,7 @@ export function CompanyView({ companies }: { companies: Company[] }) {
         </div>
       </section>
 
-      <SegmentSection ticker={company.ticker} year={insightYear} selectedYear={activeYear} />
+      <SegmentSection ticker={company.ticker} basis={basis} year={basis === "annual" ? insightYear : activeYear} quarter={basis === "annual" ? 4 : Number(activeQuarter)} />
 
       <section aria-labelledby="sources">
         <h2 id="sources">Where these numbers come from</h2>

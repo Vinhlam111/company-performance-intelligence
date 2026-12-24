@@ -10,6 +10,7 @@ const shots = [
   ["06-dark-mode", "/?company=MSFT", 1360, { colorScheme: "dark" }],
   ["07-mobile", "/?company=MSFT", 390, {}],
   ["08-segments", "/?company=AMZN", 1360, { section: "segments" }],
+  ["09-quarterly-segments", "/?company=GOOGL&basis=quarterly", 1360, { section: "segments" }],
 ];
 (async () => {
   const browser = await chromium.launch();

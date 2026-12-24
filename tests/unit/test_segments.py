@@ -21,6 +21,13 @@ def run(facts, mapping=None, rules=None):
                               mapping or {"segment=A": [(1, "business")]}, 12, 2020, "acc")
 
 
+def test_quarterly_filing_yields_quarter_and_year_to_date():
+    facts = [f for f in parse_instance(instance(2023, quarter=3).encode(), {"Revenues"}) if f.key == "segment=AlphaMember"]
+    found, _ = run(facts, {"segment=AlphaMember": [(1, "business")]})
+    assert {(o.period.period_type, o.period.fiscal_year, o.value / 10**6) for o in found} == {
+        ("quarter", 2023, 80), ("ytd", 2023, 230), ("quarter", 2022, 70), ("ytd", 2022, 210)}
+
+
 def test_dimension_key_ignores_prefixes_and_order_but_not_unknown_axes():
     assert dimension_key([("srt:ProductOrServiceAxis", "x:AdsMember"), (SEGMENT, "x:AppsMember")]) == "product=AdsMember|segment=AppsMember"
     assert dimension_key([(SEGMENT, "x:A"), ("srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember")]) == "segment=A"
@@ -34,9 +41,10 @@ def test_parser_reads_values_and_signs():
     assert facts["OperatingIncomeLoss", "segment=BetaMember"] == -10_000_000
 
 
-def test_only_catalogued_annual_facts_are_kept():
-    found, issues = run([fact(5), fact(9, key="segment=Subtotal"), fact(7, end=date(2023, 3, 31)), fact(6, end=date(2018, 12, 31))])
-    assert [o.value for o in found] == [5] and not issues
+def test_only_catalogued_standard_periods_are_kept():
+    trailing_year = DimensionalFact("Revenues", "segment=A", date(2022, 7, 1), date(2023, 6, 30), Decimal(8), -6.0)
+    found, issues = run([fact(5), fact(9, key="segment=Subtotal"), fact(7, end=date(2023, 3, 31)), trailing_year, fact(6, end=date(2018, 12, 31))])
+    assert {(o.period.period_type, o.value) for o in found} == {("annual", 5), ("quarter", 7)} and not issues
 
 
 def test_rounded_restatement_is_not_a_conflict_but_a_different_value_is():

@@ -93,15 +93,16 @@ def insights(ticker: str):
 
 
 @app.get("/api/companies/{ticker}/segments")
-def segments(ticker: str):
+def segments(ticker: str, basis: Basis = "annual"):
     """Revenue (and profit, where reported) by business segment, product and region, with findings."""
     company = company_or_404(ticker)
     return reply({
-        "rows": fetch("""SELECT * FROM v_segment_performance WHERE company_id = %(c)s
-                         ORDER BY segment_type, fiscal_year, revenue_rank""", {"c": company["company_id"]}),
-        "insights": fetch("""SELECT fiscal_year, segment_type, segment_name, rule_code, tone, headline, evidence
-                             FROM v_segment_insights WHERE company_id = %(c)s
-                             ORDER BY fiscal_year DESC, segment_type, rule_code, segment_name""", {"c": company["company_id"]}),
+        "rows": fetch("""SELECT * FROM v_segment_performance_all WHERE company_id = %(c)s AND basis = %(b)s
+                         ORDER BY segment_type, fiscal_year, fiscal_quarter, revenue_rank""", {"c": company["company_id"], "b": basis}),
+        "insights": fetch("""SELECT fiscal_year, fiscal_quarter, segment_type, segment_name, rule_code, tone, headline, evidence
+                             FROM v_segment_insights WHERE company_id = %(c)s AND basis = %(b)s
+                             ORDER BY fiscal_year DESC, fiscal_quarter DESC, segment_type, rule_code, segment_name""",
+                          {"c": company["company_id"], "b": basis}),
     })
 
 

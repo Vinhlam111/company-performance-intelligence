@@ -78,6 +78,17 @@ Reasons need the management discussion in each filing, so recommendations here a
 
 **Look at next:** which operating expenses grew, and what they are expected to return.
 
+## Segments in the latest quarter
+
+Growth is against the same quarter a year earlier. Quarters end between September and October 2026.
+
+- **Google Cloud and AWS are accelerating.** Google Cloud's growth over the last four quarters was 47.8%, 63.4%, 81.8% and 102.6%. For AWS it was 23.6%, 28.4%, 36.8% and 39.3%.
+- **Amazon's retail segments slowed.** North America grew 6.2% after 16.1% the quarter before. AWS supplied 63.3% of segment operating income.
+- **Tesla's energy business turned down.** Revenue fell 15.6%, after rising 26.6% in 2025. Automotive and services grew 2.0%.
+- **Microsoft now reports two segments instead of three.** "Agents and Infra" is 83.2% of revenue and grew 24.5%. "Devices and Consumer" fell 3.2%. Earlier quarters use the old grouping, so there is no longer trend yet.
+
+**Look at next:** whether one quarter's slowdown at Amazon and Tesla continues, before treating it as a trend.
+
 ## Across the eight
 
 | Latest 12 months | Revenue growth | Operating margin | Free cash flow margin |

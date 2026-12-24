@@ -51,7 +51,7 @@ FROM reporting_periods p
 INNER JOIN filings f           ON f.accession_number = %(accession)s AND f.company_id = p.company_id
 INNER JOIN financial_metrics m ON m.metric_code = %(metric)s
 INNER JOIN data_sources src    ON src.source_code = 'SEC_XBRL_INSTANCE'
-WHERE p.company_id = %(company_id)s AND p.period_type = 'annual' AND p.start_date = %(start)s AND p.end_date = %(end)s
+WHERE p.company_id = %(company_id)s AND p.period_type = %(period_type)s AND p.start_date = %(start)s AND p.end_date = %(end)s
 ON CONFLICT (segment_id, period_id, metric_id, filing_id) DO UPDATE
     SET value = EXCLUDED.value, xbrl_tag = EXCLUDED.xbrl_tag, dimension_key = EXCLUDED.dimension_key, run_id = EXCLUDED.run_id
     WHERE (segment_observations.value, segment_observations.xbrl_tag, segment_observations.dimension_key)
@@ -91,6 +91,15 @@ def segment_mapping(conn: psycopg.Connection, company_id: int) -> dict[str, list
     return mapping
 
 
+def segment_exclusions(conn: psycopg.Connection) -> dict[str, dict[str, str]]:
+    """accession number -> {segment type: reason} for filings with wrong segment tags."""
+    excluded: dict[str, dict[str, str]] = {}
+    for accession, segment_type, reason in conn.execute(
+            "SELECT accession_number, segment_type, reason FROM segment_filing_exclusions"):
+        excluded.setdefault(accession, {})[segment_type] = reason
+    return excluded
+
+
 def load_segments(conn: psycopg.Connection, run_id: int, company_id: int,
                   observations: list[SegmentObservation]) -> int:
     """Returns the number of rows written (0 when nothing changed)."""
@@ -98,7 +107,7 @@ def load_segments(conn: psycopg.Connection, run_id: int, company_id: int,
         return 0
     with conn.cursor() as cur:
         cur.executemany(UPSERT_SEGMENTS, [
-            {"company_id": company_id, "run_id": run_id, "segment_id": o.segment_id, "metric": o.metric_code,
+            {"company_id": company_id, "run_id": run_id, "segment_id": o.segment_id, "metric": o.metric_code, "period_type": o.period.period_type,
              "start": o.period.start_date, "end": o.period.end_date, "accession": o.accession_number,
              "value": o.value, "unit": o.unit, "xbrl_tag": o.xbrl_tag, "dimension_key": o.dimension_key}
             for o in observations])

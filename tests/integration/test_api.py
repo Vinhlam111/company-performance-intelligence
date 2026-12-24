@@ -34,6 +34,9 @@ def test_segments_endpoint(api):
     body = api.get("/api/companies/TESTCO/segments").json()
     assert {r["segment_name"] for r in body["rows"]} == {"Alpha", "Beta"}
     assert "Beta made an operating loss" in {i["headline"] for i in body["insights"]}
+    quarters = api.get("/api/companies/TESTCO/segments?basis=quarterly").json()["rows"]
+    assert len(quarters) == 24                      # 2 parts x 12 quarters, Q4 included, none twice
+    assert all(r["is_derived"] == (r["fiscal_quarter"] == 4) for r in quarters)
 
 
 def test_errors_are_explicit(api):
@@ -45,7 +48,7 @@ def test_errors_are_explicit(api):
 
 def test_query_library_exposes_and_runs_the_sql_files(api):
     items = api.get("/api/queries").json()
-    assert len(items) == 13 and all(q["question"] and q["purpose"] and q["techniques"] for q in items)
+    assert len(items) == 14 and all(q["question"] and q["purpose"] and q["techniques"] for q in items)
     assert api.get(f"/api/queries/{items[0]['id']}/run").json()[0]["ticker"] == "TESTCO"
 
 

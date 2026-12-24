@@ -50,6 +50,11 @@ def company_facts() -> dict:
                     add(tag, q_start, end, quarters[q - 1][i] * M, year, q)   # three-month column
                 if q > 1 or tag in CASH_FLOW:
                     add(tag, jan1, end, total, year, q)                       # year-to-date / annual column
+                if q < 4 and year - 1 in BOOKS and tag not in CASH_FLOW:      # prior-year columns of a 10-Q
+                    prior, prior_end = BOOKS[year - 1], date(year - 1, *ENDS[q - 1])
+                    add(tag, date(year - 1, 3 * q - 2, 1), prior_end, prior[q - 1][i] * M, year, q)
+                    if q > 1:
+                        add(tag, date(year - 1, 1, 1), prior_end, sum(r[i] for r in prior[:q]) * M, year, q)
                 if q == 4 and year - 1 in BOOKS:                              # prior-year comparative column
                     add(tag, date(year - 1, 1, 1), date(year - 1, 12, 31),
                         sum(r[i] for r in BOOKS[year - 1]) * M, year, 4)
@@ -82,29 +87,50 @@ SEGMENTS = {
 }
 
 
-def instance(filing_year: int, segments: dict | None = None) -> str:
+# The same, by quarter, for 10-Qs: filing year -> fiscal year -> [(Alpha revenue, Beta revenue, Alpha profit, Beta profit)] * 4
+QUARTERS = {
+    2021: {2021: [(75, 25, 22.5, -2.5)] * 4},
+    2022: {2022: [(82.5, 27.5, 25, -3)] * 4, 2021: [(75, 25, 22.5, -2.5)] * 4},
+    2023: {2023: [(75, 45, 22, -4), (75, 45, 23, -4), (80, 50, 24, -5), (90, 60, 26, -6)], 2022: [(70, 40, 22.5, -0.5)] * 4},
+}
+
+
+def instance(filing_year: int, segments: dict | None = None, quarter: int = 4, quarters: dict | None = None) -> str:
+    """XBRL of the 10-K (quarter 4) or of a 10-Q, with three-month and year-to-date columns."""
+    columns = []                                            # (start, end, values)
+    if quarter == 4:
+        columns = [(f"{y}-01-01", f"{y}-12-31", v) for y, v in (segments or SEGMENTS)[filing_year].items()]
+    else:
+        month, day = ENDS[quarter - 1]
+        for y, rows in (quarters or QUARTERS)[filing_year].items():
+            end = f"{y}-{month:02d}-{day}"
+            columns.append((f"{y}-{month - 2:02d}-01", end, rows[quarter - 1]))
+            if quarter > 1:
+                columns.append((f"{y}-01-01", end, tuple(map(sum, zip(*rows[:quarter])))))
     contexts, facts = [], []
-    for year, (alpha, beta, alpha_profit, beta_profit) in (segments or SEGMENTS)[filing_year].items():
+    for n, (start, end, (alpha, beta, alpha_profit, beta_profit)) in enumerate(columns):
         for name, revenue, profit in (("Alpha", alpha, alpha_profit), ("Beta", beta, beta_profit), ("Subtotal", 7, 7)):
-            cid = f"{name}{year}"
+            cid = f"{name}{n}"
             contexts.append(f"""<context id="{cid}"><entity><identifier scheme="x">1</identifier><segment>
                 <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
                 <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">t:{name}Member</xbrldi:explicitMember>
-                </segment></entity><period><startDate>{year}-01-01</startDate><endDate>{year}-12-31</endDate></period></context>""")
-            facts.append(f'<g:Revenues contextRef="{cid}" unitRef="usd" decimals="-6">{revenue * M}</g:Revenues>'
-                         f'<g:OperatingIncomeLoss contextRef="{cid}" unitRef="usd" decimals="-6">{profit * M}</g:OperatingIncomeLoss>')
+                </segment></entity><period><startDate>{start}</startDate><endDate>{end}</endDate></period></context>""")
+            facts.append(f'<g:Revenues contextRef="{cid}" unitRef="usd" decimals="-5">{revenue * M:.0f}</g:Revenues>'
+                         f'<g:OperatingIncomeLoss contextRef="{cid}" unitRef="usd" decimals="-5">{profit * M:.0f}</g:OperatingIncomeLoss>')
     return ('<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:g="http://fasb.org/us-gaap/2023" '
             'xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:iso4217="http://www.xbrl.org/2003/iso4217">'
             + "".join(contexts) + '<unit id="usd"><measure>iso4217:USD</measure></unit>' + "".join(facts) + "</xbrl>")
 
 
-def transport(facts: dict | None = None, segments: dict | None = None) -> httpx.MockTransport:
+def transport(facts: dict | None = None, segments: dict | None = None,
+              quarters: dict | None = None) -> httpx.MockTransport:
     def handler(request: httpx.Request) -> httpx.Response:
         path = request.url.path
         if path.endswith("/index.json"):
             return httpx.Response(200, json={"directory": {"item": [{"name": "test_htm.xml"}, {"name": "test_lab.xml"}]}})
         if path.endswith("_htm.xml"):
-            return httpx.Response(200, text=instance(2000 + int(path.split("/")[-2][12:14]), segments))
+            accession = path.split("/")[-2]
+            return httpx.Response(200, text=instance(2000 + int(accession[12:14]), segments, int(accession[-1]), quarters))
         body = (facts or company_facts()) if "companyfacts" in request.url.path else submissions()
         return httpx.Response(200, content=json.dumps(body))
     return httpx.MockTransport(handler)

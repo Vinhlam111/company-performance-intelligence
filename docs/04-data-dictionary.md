@@ -50,12 +50,17 @@ Views are described at the top of `db/migrations/003_views.sql`; `004_all_compan
 
 ## Segments
 
-| Field (`v_segment_performance`) | Meaning |
+`v_segment_performance` holds years and `v_quarterly_segment_performance` quarters, with the same columns. Both read the stored view
+`v_segment_performance_all`, which each ETL run refreshes.
+
+| Field | Meaning |
 |---|---|
 | `segment_type` | `business` (reportable segment), `product` or `geographic`. Never add across types: each splits the same revenue |
 | `revenue_share` | Part revenue / company revenue |
 | `unallocated_revenue` | Company revenue minus the sum of the parts |
-| `is_comparable` | The year before is available on the same grouping |
+| `is_comparable` | The same period a year earlier is available on the same grouping |
+| `comparison` | `comparable`, `regrouped` (the grouping has changed since) or `no prior period` |
+| `is_derived` | A fourth quarter calculated as the year minus nine months. `nine_month_document_url` links the second source |
 | `growth_contribution` | (Revenue − prior revenue) / prior company revenue, in percentage points. The parts add up to company growth, apart from unallocated revenue |
 | `segment_profit`, `profit_basis` | Operating income, or gross profit for Tesla. Business segments only |
 | `profit_share` | Segment profit / sum of segment profits. Can exceed 100% when another segment loses money |

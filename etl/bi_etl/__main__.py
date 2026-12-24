@@ -15,7 +15,7 @@ from . import config, load
 from .extract import SecClient
 from .migrate import migrate
 from .segments import parse_instance, transform_segments
-from .transform import fiscal_position, transform
+from .transform import Issue, fiscal_position, transform
 from .validate import validate
 
 RECONCILIATION = config.ROOT / "sql" / "quality" / "reconciliation.sql"
@@ -51,6 +51,8 @@ def run(url: str, client: SecClient, tickers: list[str] | None, start_year: int)
                     counts = load.load_company(conn, run_id, company_id, filings, result.observations)
                     counts["segment_values_written"] = load.load_segments(conn, run_id, company_id, segments)
                     conn.execute("UPDATE companies SET is_active = TRUE WHERE company_id = %s", (company_id,))
+                    # The checks join freshly loaded rows; without statistics they are planned badly.
+                    conn.execute("ANALYZE financial_observations, segment_observations, reporting_periods, filings")
                     bad = load.reconcile(conn, run_id, company_id, RECONCILIATION)
                     if bad:
                         rows = conn.execute("SELECT rule_code, details FROM data_quality_issues WHERE run_id = %s "
@@ -62,6 +64,8 @@ def run(url: str, client: SecClient, tickers: list[str] | None, start_year: int)
             conn.execute("UPDATE etl_runs SET status='failed', finished_at=now(), error_message=%s WHERE run_id=%s",
                          (str(exc)[:2000], run_id))
             raise
+        finally:                                    # companies loaded before a failure stay loaded
+            conn.execute("REFRESH MATERIALIZED VIEW v_segment_performance_all")
         totals = [sum(c[k] for c in summary.values()) for k in ("inserted", "updated", "unchanged")]
         conn.execute("UPDATE etl_runs SET status='success', finished_at=now(), rows_inserted=%s, rows_updated=%s, "
                      "rows_unchanged=%s WHERE run_id=%s", (*totals, run_id))
@@ -69,16 +73,21 @@ def run(url: str, client: SecClient, tickers: list[str] | None, start_year: int)
 
 
 def _segments(conn, client, company_id, filings, rules, fye_month, start_year):
-    """Annual breakdowns from every 10-K in range. Companies without a catalogue are skipped."""
+    """Breakdowns from every original 10-K and 10-Q in range (amendments often carry no statements). Companies without a catalogue are skipped."""
     mapping = load.segment_mapping(conn, company_id)
     observations, issues = [], []
     if mapping:
+        excluded = load.segment_exclusions(conn)
         tags = {r.xbrl_tag for r in rules}
         for filing in filings:
-            if filing["form_type"] == "10-K" and fiscal_position(
+            if filing["form_type"] in ("10-K", "10-Q") and fiscal_position(
                     date.fromisoformat(filing["report_date"]), fye_month)[0] >= start_year:
-                found, problems = transform_segments(parse_instance(client.instance(filing), tags), rules, mapping,
-                                                     fye_month, start_year, filing["accession_number"])
+                accession, wanted = filing["accession_number"], mapping
+                if skip := excluded.get(accession):
+                    issues += [Issue("warning", "filer_tagging_error", reason) for reason in skip.values()]
+                    wanted = {k: [s for s in v if s[1] not in skip] for k, v in mapping.items()}
+                found, problems = transform_segments(parse_instance(client.instance(filing), tags), rules, wanted,
+                                                     fye_month, start_year, accession)
                 observations += found
                 issues += problems
     return observations, issues

@@ -18,8 +18,8 @@ from bi_etl.migrate import migrate  # noqa: E402
 @pytest.fixture(scope="session")
 def loader(tmp_path_factory):
     """Load the synthetic company (optionally with altered facts) into the test database."""
-    def _load(facts=None, segments=None):
-        client = SecClient("tests", tmp_path_factory.mktemp("raw"), transport=synthetic.transport(facts, segments), backoff=0)
+    def _load(facts=None, segments=None, quarters=None):
+        client = SecClient("tests", tmp_path_factory.mktemp("raw"), transport=synthetic.transport(facts, segments, quarters), backoff=0, min_interval=0)
         return run(TEST_URL, client, ["TESTCO"], 2021)
     return _load
 

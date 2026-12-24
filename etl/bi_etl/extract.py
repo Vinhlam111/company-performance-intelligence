@@ -20,8 +20,9 @@ class ExtractError(RuntimeError):
 
 class SecClient:
     def __init__(self, user_agent: str, raw_dir: Path, *, offline: bool = False,
-                 transport: httpx.BaseTransport | None = None, backoff: float = 1.0):
+                 transport: httpx.BaseTransport | None = None, backoff: float = 1.0, min_interval: float = MIN_INTERVAL):
         self.raw_dir, self.offline, self.backoff = raw_dir, offline, backoff
+        self.min_interval = min_interval
         self._last = 0.0
         self._http = httpx.Client(headers={"User-Agent": user_agent}, timeout=60, transport=transport)
 
@@ -37,7 +38,7 @@ class SecClient:
             return cache.read_bytes()
         problem = ""
         for attempt in range(4):
-            time.sleep(max(0.0, MIN_INTERVAL - (time.monotonic() - self._last)))
+            time.sleep(max(0.0, self.min_interval - (time.monotonic() - self._last)))
             self._last = time.monotonic()
             try:
                 response = self._http.get(url)

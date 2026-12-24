@@ -34,8 +34,10 @@ growth gaps, 10 points for net income against operating income, and a 10% fall i
 
 | Object | Question |
 |---|---|
+| `v_segment_values` | Years, quarters and derived fourth quarters, per filing |
 | `v_segment_reconciliation` | Do the parts add up to revenue in each filing? |
-| `v_segment_performance` | Share, growth, contribution and margin of each part |
+| `v_segment_performance`, `v_quarterly_segment_performance` | Share, growth, contribution and margin of each part |
 | `v_segment_insights` | What drove growth, which segment earns outsized profit, which loses money or shrinks |
 | `12_segment_growth_drivers.sql` | Biggest driver and weakest part per company |
 | `13_revenue_concentration.sql` | Dependence on the largest part over time (Herfindahl-Hirschman index) |
+| `14_segment_momentum.sql` | Which segments are speeding up or slowing down |

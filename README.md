@@ -8,12 +8,12 @@ companies filed with the SEC. **PostgreSQL does the analysis**; Python loads the
 **Coverage:** Apple, Microsoft, Amazon, Tesla, Walmart, Alphabet, Meta and NVIDIA, fiscal 2020 to the latest quarter.
 More than 8,000 filed values from 227 quarterly and annual reports.
 
-Each company is also split by business segment, product and region, for example AWS, iPhone or China.
+Each company is also split by business segment, product and region, for example AWS, iPhone or China, by year and by quarter.
 
 ## What it demonstrates
 
 - **SQL as the analytical engine.** Growth, margins, trailing-12-month figures, rankings and the written insights are all
-  [SQL views](db/migrations/003_views.sql). Thirteen [documented queries](sql/analytics) can be read and run inside the dashboard.
+  [SQL views](db/migrations/003_views.sql). Fourteen [documented queries](sql/analytics) can be read and run inside the dashboard.
 - **Careful data engineering.** Filings contain no fourth quarter, stack cash flow year-to-date and label prior-year columns
   with the wrong year. [How each problem is handled](docs/03-data-sources-and-collection.md).
 - **Traceable numbers.** Each value keeps its XBRL tag, form, filing date and a link to the document.
@@ -21,7 +21,8 @@ Each company is also split by business segment, product and region, for example 
   document, by row label. Prior-period columns that filings repeat are not looked up again. All match:
   [697 of 697 values from 52 annual reports](docs/verification.md),
   [3,105 of 3,105 values from 175 quarterly reports](docs/verification-quarterly.md) and
-  [722 of 722 segment, product and region values](docs/verification-segments.md).
+  4,274 of 4,274 segment, product and region values ([annual](docs/verification-segments.md),
+  [quarterly](docs/verification-segments-quarterly.md)).
 
 ![Where revenue comes from](docs/screenshots/08-segments.png)
 
@@ -45,6 +46,8 @@ Open `.env` and set `SEC_USER_AGENT` to a name and contact address. The SEC asks
 make setup db etl
 ```
 
+The first load downloads about 600 MB of filings and takes a few minutes. Later runs reuse them.
+
 Then start each of these in its own terminal and open http://localhost:5173.
 
 ```bash
@@ -64,7 +67,7 @@ make web
 | [Architecture](docs/01-architecture.md) | [ER diagram](docs/02-er-diagram.md) |
 | [Data sources and ETL](docs/03-data-sources-and-collection.md) | [Data dictionary](docs/04-data-dictionary.md) |
 | [SQL analytics](docs/05-sql-analytics-plan.md) | [Wireframe](docs/06-wireframe.md) |
-| [Findings and recommendations](docs/07-findings.md) | Verification: [10-K](docs/verification.md), [10-Q](docs/verification-quarterly.md), [segments](docs/verification-segments.md) |
+| [Findings and recommendations](docs/07-findings.md) | Verification: [10-K](docs/verification.md), [10-Q](docs/verification-quarterly.md), segments [10-K](docs/verification-segments.md), [10-Q](docs/verification-segments-quarterly.md) |
 
 ## Tests
 
@@ -76,8 +79,8 @@ margin formulas, insight rules, all SQL scripts and the API.
 
 1. **MVP (done):** three companies, full pipeline, dashboard, audit.
 2. **All eight companies (done):** loaded and audited; quarterly reports added to the audit.
-3. **Segments (done):** revenue and profit by segment, product and region, from the XBRL inside each 10-K.
-4. **Next:** quarterly segments, hosted demo.
+3. **Segments (done):** revenue and profit by segment, product and region, by year and quarter, from the XBRL inside each 10-K and 10-Q.
+4. **Next:** hosted demo.
 
 ## Limits
 
@@ -85,7 +88,9 @@ margin formulas, insight rules, all SQL scripts and the API.
 - "Operating expenses" follows each company's own presentation, so the ratio is best read as a trend.
 - NVIDIA's capital expenditures are missing before fiscal 2022, and for some later quarters. It used its own XBRL tag then, which the SEC API leaves out. The dashboard shows "n/a".
 - Meta switched between gross and net capital expenditures. The versions differ by less than 1%.
-- Segments are annual only. Growth is left blank where a company regrouped its segments, because the year before is not comparable.
+- Fourth-quarter segment figures are derived, and left blank if the company regrouped its segments between the third-quarter and annual reports.
+- Some splits are annual only: regions at Apple, Amazon and (mostly) Walmart. Tesla's product split starts in Q3 of fiscal 2022.
+- Growth is left blank where a company regrouped its segments, because the year before is not comparable.
 - Segment profit is operating income, except at Tesla, which reports gross profit by segment. Walmart has no company-wide product split.
 - A breakdown is shown if its parts reach at least 99% of revenue, and the remainder is stated. The largest are Walmart's membership income before fiscal 2023 and Alphabet's hedging gains.
 - When a filing restates only part of an old balance sheet, the original complete one is used.

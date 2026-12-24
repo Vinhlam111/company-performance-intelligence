@@ -9,6 +9,14 @@ WITH annual AS (
     SELECT * FROM v_quarterly_facts WHERE company_id = %(company_id)s
 ), facts AS (
     SELECT * FROM v_current_facts WHERE company_id = %(company_id)s
+), owned AS (            -- each filing's breakdown as a set of amounts, and as part:amount
+    SELECT s.segment_type, o.period_id, o.metric_id, o.filing_id,
+           array_agg(o.value ORDER BY o.value)                          AS amounts,
+           array_agg(s.segment_name || ':' || o.value ORDER BY s.segment_name) AS owners
+    FROM segment_observations o INNER JOIN company_segments s USING (segment_id)
+    WHERE o.company_id = %(company_id)s
+    GROUP BY s.segment_type, o.period_id, o.metric_id, o.filing_id
+    HAVING count(*) > 1
 ), findings AS (
     -- Rule 1: assets = liabilities + equity + temporary equity, where liabilities are REPORTED
     SELECT 'error' AS severity, 'balance_sheet_identity' AS rule_code,
@@ -67,11 +75,24 @@ WITH annual AS (
     HAVING count(DISTINCT o.value) > 1
 
     UNION ALL
-    -- Rule 7: every year with a breakdown has at least one filing whose parts add up to revenue
+    -- Rule 7: every period with a breakdown has at least one filing whose parts add up to revenue
     SELECT 'warning', 'breakdown_incomplete',
-           format('FY%%s %%s: parts sum to %%s, revenue is %%s', fiscal_year, segment_type, round(max(parts_revenue)), round(max(total_revenue)))
+           format('FY%%s%%s %%s: parts sum to %%s, revenue is %%s', fiscal_year,
+                  CASE basis WHEN 'quarterly' THEN ' Q' || fiscal_quarter END, segment_type, round(max(parts_revenue)), round(max(total_revenue)))
     FROM v_segment_reconciliation WHERE company_id = %(company_id)s
-    GROUP BY fiscal_year, segment_type
+    GROUP BY basis, fiscal_year, fiscal_quarter, segment_type
     HAVING NOT bool_or(reconciles)
+
+    UNION ALL
+    -- Rule 8: two filings give the same amounts for a period but to different parts: swapped tags
+    SELECT 'error', 'swapped_segment_tags',
+           format('%%s %%s ending %%s: %%s vs %%s', a.segment_type, m.metric_code, p.end_date, fa.accession_number, fb.accession_number)
+    FROM owned a
+    INNER JOIN owned b ON b.segment_type = a.segment_type AND b.period_id = a.period_id AND b.metric_id = a.metric_id
+                      AND b.filing_id > a.filing_id AND b.amounts = a.amounts AND b.owners <> a.owners
+    INNER JOIN reporting_periods p ON p.period_id = a.period_id
+    INNER JOIN financial_metrics m ON m.metric_id = a.metric_id
+    INNER JOIN filings fa ON fa.filing_id = a.filing_id
+    INNER JOIN filings fb ON fb.filing_id = b.filing_id
 )
 SELECT %(run_id)s, %(company_id)s, severity, rule_code, details FROM findings;

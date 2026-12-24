@@ -1,4 +1,4 @@
-"""Segment, product and region figures from the XBRL instance inside each 10-K.
+"""Segment, product and region figures from the XBRL instance inside each 10-K and 10-Q.
 
 Pure functions. The catalogue in the database decides which dimensional facts are wanted;
 everything else in the file (subtotals, related parties, hedges, ...) is ignored.
@@ -96,7 +96,7 @@ def transform_segments(facts: Iterator[DimensionalFact], rules: list[TagRule], m
         if rule is None or fact.key not in mapping:
             continue
         period = classify_period(fact.start, fact.end, fye_month)
-        if period is None or period.period_type != "annual" or period.fiscal_year < start_year:
+        if period is None or period.fiscal_year < start_year:
             continue
         for segment_id, segment_type in mapping[fact.key]:
             if rule.metric_code != "revenue" and segment_type != "business":
@@ -106,7 +106,7 @@ def transform_segments(facts: Iterator[DimensionalFact], rules: list[TagRule], m
             held = best.get(slot)
             if held and held[0] == order and held[1].value != fact.value:
                 issues.append(Issue("error", "conflicting_duplicate",
-                                    f"{fact.key} {rule.metric_code} FY{period.fiscal_year} in {accession}: "
+                                    f"{fact.key} {rule.metric_code} {period.slot} in {accession}: "
                                     f"{held[1].value} vs {fact.value}"))
             if held is None or order < held[0]:
                 best[slot] = order, fact
