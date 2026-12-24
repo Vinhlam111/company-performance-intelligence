@@ -1,10 +1,11 @@
 import type { Insight, Row } from "./api";
+import { DEMO } from "./demo";
 import { NA } from "./format";
 
 export function Status({ error, hidden }: { error?: string; hidden?: boolean }) {
   if (hidden) return null;
   return error
-    ? <p className="error" role="alert">Could not load this data: {error}. Check that the API is running, then reload.</p>
+    ? <p className="error" role="alert">Could not load this data: {error}. {DEMO ? "Reload the page to try again." : "Check that the API is running, then reload."}</p>
     : <p className="note" role="status">Loading</p>;
 }
 

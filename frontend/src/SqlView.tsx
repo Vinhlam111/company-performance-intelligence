@@ -1,4 +1,5 @@
 import { useApi, useUrlState, type Row, type SqlQuery } from "./api";
+import { DEMO } from "./demo";
 import { DataTable, Status } from "./ui";
 
 const KEYWORDS = /(--.*$)|('[^']*')|\b(WITH|SELECT|DISTINCT|FROM|INNER|LEFT|CROSS|JOIN|LATERAL|ON|USING|WHERE|GROUP|BY|HAVING|ORDER|PARTITION|OVER|WINDOW|ROWS|BETWEEN|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT|ROW|AS|AND|OR|NOT|IN|IS|NULL|CASE|WHEN|THEN|ELSE|END|FILTER|LIMIT|DESC|ASC|UNION|ALL|LAG|LEAD|RANK|DENSE_RANK|ROW_NUMBER|FIRST_VALUE|LAST_VALUE|SUM|COUNT|NULLIF|COALESCE)\b/gm;
@@ -33,7 +34,7 @@ export function SqlView() {
         <p className="tags">{query.techniques.map((t) => <span key={t}>{t}</span>)}</p>
         <Highlight sql={query.sql} />
         <p className="note">{query.file}</p>
-        <h2>Result {result.data && !result.loading && <small>{result.data.length} rows, run live against PostgreSQL</small>}</h2>
+        <h2>Result {result.data && !result.loading && <small>{result.data.length} rows, {DEMO ? "from PostgreSQL, saved for this demo" : "run live against PostgreSQL"}</small>}</h2>
         {result.error ? <Status error={result.error} /> : <div className={`tall ${result.loading ? "stale" : ""}`}><DataTable rows={result.data ?? []} raw /></div>}
       </div>
     </div>

@@ -69,18 +69,29 @@ make web
 | [SQL analytics](docs/05-sql-analytics-plan.md) | [Wireframe](docs/06-wireframe.md) |
 | [Findings and recommendations](docs/07-findings.md) | Verification: [10-K](docs/verification.md), [10-Q](docs/verification-quarterly.md), segments [10-K](docs/verification-segments.md), [10-Q](docs/verification-segments-quarterly.md) |
 
+## Hosted demo
+
+`make demo` saves every answer the API can give for the loaded companies to `frontend/demo/data` and builds a static
+site in `frontend/dist-demo`. The numbers are the same SQL results; they are a snapshot, and the footer shows its date.
+Any static host can serve the folder. To use GitHub Pages:
+
+1. Under Settings > Pages, choose **GitHub Actions** as the source. A private repository needs a paid GitHub plan for this.
+2. Under Actions > demo, choose **Run workflow**.
+
+After loading newer filings, run `make demo` again, commit `frontend/demo`, and rerun the workflow.
+
 ## Tests
 
 The tests use an invented company with round numbers, so each expected result can be worked out by hand. They cover
 period classification, tag choice, duplicates, rollback on failed reconciliation, database constraints, the growth and
-margin formulas, insight rules, all SQL scripts and the API.
+margin formulas, insight rules, all SQL scripts, the API and the demo export.
 
 ## Roadmap
 
 1. **MVP (done):** three companies, full pipeline, dashboard, audit.
 2. **All eight companies (done):** loaded and audited; quarterly reports added to the audit.
 3. **Segments (done):** revenue and profit by segment, product and region, by year and quarter, from the XBRL inside each 10-K and 10-Q.
-4. **Next:** hosted demo.
+4. **Hosted demo (done):** a static copy of the dashboard that needs no server or database.
 
 ## Limits
 

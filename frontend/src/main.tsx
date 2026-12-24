@@ -4,11 +4,18 @@ import { useApi, useUrlState, type Company } from "./api";
 import { CompanyView } from "./CompanyView";
 import { CompareView } from "./CompareView";
 import { DataView } from "./DataView";
+import { DEMO } from "./demo";
+import { day } from "./format";
 import { SqlView } from "./SqlView";
 import { Status } from "./ui";
 import "./styles.css";
 
 const TABS = [["company", "Company"], ["compare", "Compare"], ["sql", "SQL library"], ["data", "Data quality"]] as const;
+
+function Snapshot() {
+  const { data } = useApi<{ exported: string; latest_filing: string }>("/api/about");
+  return data ? <>Demo snapshot of {day(data.exported)}, with filings up to {day(data.latest_filing)}. </> : null;
+}
 
 function App() {
   const [tab, setTab] = useUrlState("tab", "company");
@@ -30,7 +37,7 @@ function App() {
           : tab === "data" ? <DataView />
           : <CompanyView companies={loaded} />}
       </main>
-      <footer>Source: SEC EDGAR. For analysis and education, not investment advice.</footer>
+      <footer>{DEMO && <Snapshot />}Source: SEC EDGAR. For analysis and education, not investment advice.</footer>
     </>
   );
 }

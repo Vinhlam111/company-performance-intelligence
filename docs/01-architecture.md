@@ -45,3 +45,9 @@ and an analyst in `psql` all read the same view, so they cannot disagree.
 
 **Power BI.** Connect to PostgreSQL and import `bi.v_annual_performance`, `bi.v_quarterly_performance` and
 `bi.v_business_insights`. No report file is included; the React dashboard is the visualization layer.
+
+## Hosted demo
+
+`scripts/export_demo.py` calls the API for every company, period, comparison and query and saves the answers as JSON.
+A build with `--mode demo` reads those files (`frontend/src/demo.ts`) instead of `/api`; the components are the same.
+Nothing is calculated in the demo itself.

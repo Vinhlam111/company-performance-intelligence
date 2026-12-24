@@ -1,14 +1,6 @@
 import psycopg
 import pytest
 from bi_api.db import fetch
-from bi_api.main import app
-from fastapi.testclient import TestClient
-
-
-@pytest.fixture(scope="module")
-def api(database):
-    with TestClient(app) as client:
-        yield client
 
 
 def test_performance_matches_the_view(api, db):

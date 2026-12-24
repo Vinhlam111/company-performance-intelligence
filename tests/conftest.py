@@ -51,3 +51,12 @@ def db(database):
     with psycopg.connect(database, options="-c search_path=bi") as conn:
         yield conn
         conn.rollback()
+
+
+@pytest.fixture(scope="session")
+def api(database):
+    # One client for all tests: the app's connection pool can be opened only once per process.
+    from bi_api.main import app
+    from fastapi.testclient import TestClient
+    with TestClient(app) as client:
+        yield client

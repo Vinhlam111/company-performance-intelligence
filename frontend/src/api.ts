@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { answer, DEMO } from "./demo";
 
 export type Row = Record<string, string | number | boolean | null>;
 export type Basis = "annual" | "quarterly";
@@ -25,13 +26,13 @@ export function useApi<T>(path: string | null) {
   useEffect(() => {
     if (!path) return;
     const abort = new AbortController();
-    fetch(path, { signal: abort.signal })
-      .then(async (r) => {
-        if (!r.ok) throw new Error((await r.json().catch(() => null))?.detail ?? `The server answered ${r.status}`);
-        return r.json() as Promise<T>;
-      })
-      .then((data) => set({ data, path }))
-      .catch((e: Error) => { if (e.name !== "AbortError") set((s) => ({ ...s, path, error: e.message })); });
+    const request = DEMO ? answer(path) as Promise<T> : fetch(path, { signal: abort.signal }).then(async (r) => {
+      if (!r.ok) throw new Error((await r.json().catch(() => null))?.detail ?? `The server answered ${r.status}`);
+      return r.json() as Promise<T>;
+    });
+    request
+      .then((data) => { if (!abort.signal.aborted) set({ data, path }); })
+      .catch((e: Error) => { if (!abort.signal.aborted) set((s) => ({ ...s, path, error: e.message })); });
     return () => abort.abort();
   }, [path]);
   return { data: state.data, error: state.path === path ? state.error : undefined, loading: state.path !== path };
@@ -44,7 +45,7 @@ export function useUrlState(key: string, fallback: string) {
   const update = (next: string) => {
     const params = new URLSearchParams(location.search);
     if (next === fallback) params.delete(key); else params.set(key, next);
-    history.replaceState(null, "", params.size ? `?${params}` : location.pathname);
+    try { history.replaceState(null, "", params.size ? `?${params}` : location.pathname); } catch { /* some embedding pages forbid it */ }
     setValue(next);
   };
   return [value, update] as const;

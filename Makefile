@@ -1,4 +1,4 @@
-.PHONY: setup db etl api web test verify
+.PHONY: setup db etl api web test verify demo
 PY = .venv/bin/python
 
 setup:            ## install Python and Node dependencies
@@ -13,6 +13,9 @@ api:              ## http://localhost:8000/docs
 	PYTHONPATH=api .venv/bin/uvicorn bi_api.main:app --port 8000
 web:              ## http://localhost:5173
 	cd frontend && npm run dev
+demo:             ## static demo site in frontend/dist-demo, from the loaded database
+	$(PY) scripts/export_demo.py
+	cd frontend && npm run build:demo
 test:
 	$(PY) -m pytest -q
 verify:           ## compare loaded values with the printed 10-K and 10-Q documents
